@@ -6,6 +6,7 @@ import AppLayout from './components/layout/AppLayout';
 import LandingPage from './pages/public/LandingPage';
 import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
+import StaffRegisterPage from './pages/public/StaffRegisterPage';
 import NotFoundPage from './pages/public/NotFoundPage';
 import DashboardPage from './pages/student/DashboardPage';
 import ItemsPage from './pages/student/ItemsPage';
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/staff-register" element={<StaffRegisterPage />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<DashboardRedirect />} />

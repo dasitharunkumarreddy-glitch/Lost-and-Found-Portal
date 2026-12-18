@@ -57,10 +57,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const register = useCallback((details) => authService.register(details), []);
+  const registerStaff = useCallback((details) => authService.registerStaff(details), []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, login, register, registerStaff, logout }),
+    [user, loading, login, register, registerStaff, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -40,6 +40,7 @@ app.use(cors());
 app.use("/api", apiLimiter);
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/staff-register", authLimiter);
 
 // JSON request size limit
 app.use(express.json({ limit: "100kb" }));

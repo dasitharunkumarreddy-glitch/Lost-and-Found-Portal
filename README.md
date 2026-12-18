@@ -42,7 +42,7 @@ cd backend
 npm install
 ```
 
-Create a local environment file from the safe example only if one does not already exist, then set `PORT`, `MONGO_URI`, and `JWT_SECRET`:
+Create a local environment file from the safe example only if one does not already exist, then set `PORT`, `MONGO_URI`, and `JWT_SECRET`. Set `STAFF_REGISTRATION_CODE` to a strong private invitation code to enable staff registration; leave it unset to disable staff registration:
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
@@ -54,7 +54,7 @@ Keep real credentials out of version control. Start the server from `backend/`:
 node server.js
 ```
 
-The API defaults to `http://localhost:5000`; its routes are mounted under `/api`.
+The API defaults to `http://localhost:5000`; its routes are mounted under `/api`. Never expose `STAFF_REGISTRATION_CODE` in frontend configuration or share it publicly.
 
 ## Run the frontend
 
@@ -87,7 +87,8 @@ npm run preview
 
 ## API-backed behavior
 
-- Registration is student-only; staff roles must be provisioned by a trusted administrator.
+- Student registration always creates student accounts. Staff registration requires the backend-only `STAFF_REGISTRATION_CODE` and is rate limited; the server assigns the staff role after validating the code.
+- Login checks the selected account type against the role stored in MongoDB. Students and staff are redirected to their respective dashboards.
 - The frontend stores the JWT for persistent sign-in and checks it with `GET /api/auth/me`.
 - Item search, category, and type filters operate on the authenticated active-items response because the API does not expose server-side filters.
 - Student report lists are filtered from that same active-items response using the returned reporter identity. Archived and deleted student reports are not included in that response.
@@ -100,3 +101,5 @@ npm run preview
 - Never put MongoDB credentials, JWT secrets, or backend `.env` values in the frontend.
 - Keep all real `.env` and `.env.local` files untracked.
 - Frontend role-aware navigation is for usability only; all protected actions are authorized by the backend.
+
+Run the focused backend authentication tests from `backend/` with `npm test`.

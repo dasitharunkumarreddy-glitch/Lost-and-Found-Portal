@@ -9,6 +9,10 @@ export const authService = {
     const { data } = await api.post('/auth/register', details);
     return data;
   },
+  async registerStaff(details) {
+    const { data } = await api.post('/auth/staff-register', details);
+    return data;
+  },
   async me() {
     const { data } = await api.get('/auth/me');
     return data;

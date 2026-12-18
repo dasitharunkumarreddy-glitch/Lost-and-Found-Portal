@@ -209,6 +209,7 @@ p { line-height: 1.65; }
 .auth-card .eyebrow { margin-bottom: 7px; }
 .auth-card h2 { margin: 0 0 7px; font-size: 1.8rem; letter-spacing: -.05em; }
 .auth-card__intro { margin-bottom: 23px; color: #64748b; font-size: .87rem; }
+.auth-role-options { margin: -5px 0 17px; }
 .auth-form { display: flex; flex-direction: column; gap: 17px; }
 .auth-form > .button { margin-top: 2px; }
 .auth-card__switch { margin: 22px 0 0; color: #64748b; font-size: .81rem; text-align: center; }

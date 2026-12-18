@@ -3,6 +3,7 @@ const express = require("express");
 
 const {
     registerUser,
+    registerStaffUser,
     loginUser,
     getProfile
 } = require("../controllers/authController");
@@ -19,7 +20,8 @@ const validate = require("../middleware/validateMiddleware");
 
 const {
     registerValidator,
-    loginValidator
+    loginValidator,
+    staffRegisterValidator
 } = require("../validators/authValidator");
 
 const router = express.Router();
@@ -30,6 +32,14 @@ router.post(
     registerValidator,
     validate,
     registerUser
+);
+
+// Staff registration requires a backend-configured invitation code.
+router.post(
+    "/staff-register",
+    staffRegisterValidator,
+    validate,
+    registerStaffUser
 );
 
 // Login

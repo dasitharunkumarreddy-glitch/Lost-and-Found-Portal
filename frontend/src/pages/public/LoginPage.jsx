@@ -7,20 +7,21 @@ import FormErrors from '../../components/common/FormErrors';
 import { getApiErrorMessages } from '../../services/errors';
 
 export default function LoginPage() {
+  const location = useLocation();
+  const [role, setRole] = useState(location.state?.role === 'staff' ? 'staff' : 'student');
   const [values, setValues] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const submit = async (event) => {
     event.preventDefault();
     setSubmitting(true);
     setErrors([]);
     try {
-      const user = await login(values);
+      const user = await login({ ...values, role });
       toast.success(`Welcome back, ${user.name.split(' ')[0]}.`);
       const requestedPath = location.state?.from
         ? `${location.state.from.pathname}${location.state.from.search || ''}`
@@ -47,6 +48,10 @@ export default function LoginPage() {
           <p className="eyebrow">WELCOME BACK</p>
           <h2>Sign in to your account</h2>
           <p className="auth-card__intro">Enter your campus account details to continue.</p>
+          <div className="button-group auth-role-options" role="group" aria-label="Choose login type">
+            <button className={`button button--small ${role === 'student' ? 'button--primary' : 'button--secondary'}`} type="button" aria-pressed={role === 'student'} onClick={() => setRole('student')}>Student Login</button>
+            <button className={`button button--small ${role === 'staff' ? 'button--primary' : 'button--secondary'}`} type="button" aria-pressed={role === 'staff'} onClick={() => setRole('staff')}>Staff Login</button>
+          </div>
           <FormErrors errors={errors} />
           <form onSubmit={submit} className="auth-form">
             <label className="form-field"><span>Email address</span><input type="email" autoComplete="email" required value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} placeholder="you@university.edu" /></label>
@@ -54,6 +59,7 @@ export default function LoginPage() {
             <button className="button button--primary button--full button--large" type="submit" disabled={submitting}>{submitting ? 'Signing in...' : 'Sign in'}</button>
           </form>
           <p className="auth-card__switch">New to the portal? <Link to="/register">Create a student account</Link></p>
+          <p className="auth-card__switch">Campus staff? <Link to="/staff-register">Register with an invitation code</Link></p>
           <p className="auth-card__secure"><ShieldCheck size={14} /> Your account is protected with secure sign-in.</p>
         </div>
       </section>

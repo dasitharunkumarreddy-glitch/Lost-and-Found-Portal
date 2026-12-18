@@ -1,10 +1,11 @@
+const crypto = require("crypto");
 const generateToken = require("../utils/generateToken");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 
-const registerUser = async (req, res) => {
+const createUser = async (req, res, role) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password } = req.body || {};
 
         // Validate input
         if (
@@ -64,7 +65,7 @@ const registerUser = async (req, res) => {
             name: name.trim(),
             email: normalizedEmail,
             password: hashedPassword,
-            role: "student"
+            role
         });
 
         return res.status(201).json({
@@ -95,10 +96,43 @@ const registerUser = async (req, res) => {
     }
 };
 
+const registerUser = (req, res) => createUser(req, res, "student");
+
+const registerStaffUser = async (req, res) => {
+    const registrationCode = process.env.STAFF_REGISTRATION_CODE;
+
+    if (!registrationCode) {
+        return res.status(503).json({
+            success: false,
+            message: "Staff registration is not configured"
+        });
+    }
+
+    const { invitationCode } = req.body || {};
+
+    if (typeof invitationCode !== "string") {
+        return res.status(401).json({
+            success: false,
+            message: "Invalid invitation code"
+        });
+    }
+
+    const providedDigest = crypto.createHash("sha256").update(invitationCode, "utf8").digest();
+    const configuredDigest = crypto.createHash("sha256").update(registrationCode, "utf8").digest();
+
+    if (!crypto.timingSafeEqual(providedDigest, configuredDigest)) {
+        return res.status(401).json({
+            success: false,
+            message: "Invalid invitation code"
+        });
+    }
+
+    return createUser(req, res, "staff");
+};
 
 const loginUser = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, role = "student" } = req.body || {};
 
         // Validate input
         if (
@@ -139,7 +173,7 @@ const loginUser = async (req, res) => {
             user.password
         );
 
-        if (!isMatch) {
+        if (!isMatch || user.role !== role) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
@@ -186,6 +220,7 @@ const getProfile = (req, res) => {
 
 module.exports = {
     registerUser,
+    registerStaffUser,
     loginUser,
     getProfile
 };
